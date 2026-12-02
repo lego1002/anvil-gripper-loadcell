@@ -105,7 +105,8 @@ If your agent works in another tool that only takes STEP (for example a mesh or 
 - The Pico is mounted flipped (header / silkscreen side out), so BOOTSEL can't be reached. Flash with `picotool reboot -u -f` or `machine.bootloader()`.
 - The wiring table (ADS1256 J1/J3 → Pico GP16–21, VBUS, GND) is in `cad/README.md`. Measure DVDD before connecting 3V3.
 
-**Not in this repo / out of date:**
-- SolidWorks `.SLDASM` files: older, without the ADS / Pico / extension. Not included.
+**Out of date / not part of the generated design:**
+- `cad/solidworks/*.SLDASM`: older assemblies, without the ADS / Pico / extension. Use the STEP files in `cad/out/` instead.
+- `側重平台.STEP` and `零件792.STEP` in the repo root: two identical 150 × 150 × 5 plates drawn separately by Lego, not produced by the script. Ask Lego what they are for.
 - `index.html`: out of date (v1 concept).
 - Firmware: not written here.
