@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>條型荷重計吊掛式治具：設計說明</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDF0F2;--panel:#F7F9FA;--ink:#1B2730;--ink-soft:#56636D;--rule:#C9D0D5;
+  --steel:#3D5A96;--stand:#7A8B5E;--rail:#4E575E;--alu:#AEB5BB;--slot:#3A4248;--contact:#D99A00;--finger:#8A9298;--hw:#5B646B;--arrow:#3D5A96;--edge:#2B343A;--note:#FFF4D6;--note-ink:#6B4E00;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101518;--panel:#171D21;--ink:#DCE3E8;--ink-soft:#97A3AC;--rule:#2C353B;
+  --steel:#7E9BD8;--stand:#9FB383;--rail:#8B959C;--alu:#8E979E;--slot:#22292E;--contact:#F0B429;--finger:#5D676E;--hw:#77818A;--arrow:#9DB5EA;--edge:#C9D2D8;--note:#2E2612;--note-ink:#F3D27A;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#101518;--panel:#171D21;--ink:#DCE3E8;--ink-soft:#97A3AC;--rule:#2C353B;
+  --steel:#7E9BD8;--stand:#9FB383;--rail:#8B959C;--alu:#8E979E;--slot:#22292E;--contact:#F0B429;--finger:#5D676E;--hw:#77818A;--arrow:#9DB5EA;--edge:#C9D2D8;--note:#2E2612;--note-ink:#F3D27A;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Barlow","Noto Sans TC",system-ui,sans-serif;font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:24px}
+h1{font-size:clamp(26px,4vw,36px);font-weight:600;line-height:1.2;margin:0 0 8px;letter-spacing:-0.01em}
+.lede{margin:0;color:var(--ink-soft);max-width:68ch}
+.viewer{background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:12px}
+#stage{position:relative;width:100%;height:min(62vh,560px);min-height:360px}
+#c{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#c:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);font-size:13px;font-weight:500;white-space:nowrap;color:var(--ink);background:var(--panel);border:1px solid var(--rule);padding:1px 7px;border-radius:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--rule)}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:4px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--ink-soft)}
+button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--ink);background:var(--paper)}
+.hint{margin-left:auto;font-size:13px;color:var(--ink-soft)}
+.err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--ink-soft)}
+.figcap{font-size:14px;color:var(--ink-soft);margin:0 0 40px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:0 0 40px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+nav.toc a:hover{border-color:var(--ink)}
+section{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 32px;padding:28px 0;border-top:1px solid var(--rule)}
+section>h2{font-size:20px;font-weight:600;margin:0;line-height:1.35;position:sticky;top:12px;align-self:start}
+.body{max-width:70ch}
+.body p{margin:0 0 14px}
+.body h3{font-size:17px;font-weight:600;margin:22px 0 6px}
+.body h3:first-child{margin-top:0}
+.body ul,.body ol{margin:0 0 14px;padding-left:22px}
+.body li{margin-bottom:6px}
+.tablewrap{overflow-x:auto;margin:4px 0 16px;border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid var(--edge);margin-right:8px;vertical-align:-1px}
+.note{background:var(--note);color:var(--note-ink);border-radius:4px;padding:12px 16px;margin:0 0 16px}
+.note p{margin:0}
+.eq{font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:8px 14px;display:inline-block;margin:0 0 14px}
+svg.flow text{fill:var(--ink);font-size:13px;font-family:inherit}
+svg.flow .box{fill:var(--panel);stroke:var(--rule)}
+svg.flow .hot{fill:var(--note);stroke:var(--contact)}
+svg.flow .ln{stroke:var(--ink-soft);stroke-width:1.5;fill:none}
+footer{border-top:2px solid var(--ink);margin-top:24px;padding-top:14px;font-size:14px;color:var(--ink-soft)}
+@media (max-width:760px){section{grid-template-columns:minmax(0,1fr)}section>h2{position:static}.hint{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>條型荷重計吊掛式治具：設計說明</h1>
+  <p class="lede">用來驗證夾爪「只靠馬達電流估測夾持力」是否準確的實驗室量測治具。荷重計提供真實的夾持力作為對照，只用於驗證，不進入客戶端的校正流程。</p>
+</header>
+
+<div class="viewer">
+  <div id="stage">
+    <canvas id="c" aria-label="吊掛式治具 3D 模型，可拖曳旋轉、滾輪縮放"></canvas>
+    <div id="labels"></div>
+    <div class="err" id="err">3D 函式庫無法載入。請確認網路沒有阻擋 cdnjs.cloudflare.com 與 cdn.jsdelivr.net，或改用其他網路後重新整理。</div>
+  </div>
+  <div class="bar" role="group" aria-label="版本">
+    <button data-ver="0" aria-pressed="true">現行：底盤滑動</button>
+    <button data-ver="1" aria-pressed="false">方案 A：頂部滑軌</button>
+    <button data-ver="2" aria-pressed="false">方案 B：撓性片懸吊</button>
+  </div>
+  <div class="bar">
+    <button data-view="iso" aria-pressed="true">等角</button>
+    <button data-view="front" aria-pressed="false">正視</button>
+    <button data-view="side" aria-pressed="false">側視</button>
+    <button data-view="top" aria-pressed="false">俯視</button>
+    <button id="lab" aria-pressed="true">標籤</button>
+    <span class="hint">拖曳旋轉，滾輪或雙指縮放</span>
+  </div>
+</div>
+<p class="figcap">3D 示意模型，尺寸單位 mm，可切換三種支架版本。螺孔位置、指尖寬度與整體高度需依實物量測後修正。</p>
+
+<nav class="toc" aria-label="目錄">
+  <a href="#purpose">目的</a><a href="#principle">量測原理</a><a href="#parts">結構與零件</a><a href="#design">力學設計重點</a><a href="#assembly">安裝步驟</a><a href="#calibration">荷重計校正</a><a href="#use">使用方式</a><a href="#limits">限制與注意事項</a><a href="#next">迭代方案</a><a href="#discuss">待討論</a>
+</nav>
+
+<section id="purpose">
+  <h2>目的</h2>
+  <div class="body">
+    <p>夾爪的力估測器只使用 Damiao D4310 回報的力矩，透過摩擦模型推算指尖夾持力。要知道估測得準不準，需要一個獨立的「正確答案」。這個治具讓夾爪夾住一支條型荷重計，荷重計讀到的力就是真實夾持力，拿來和估測值逐點比對。</p>
+    <p>它會用在這些實驗：力矩與夾持力的靜態關係（驗證傳動比與靜摩擦帶）、閉合過程的估測誤差、接觸偵測延遲、力控步階響應，以及洋芋片、雞蛋等目標物的破碎力量測。</p>
+  </div>
+</section>
+
+<section id="principle">
+  <h2>量測原理</h2>
+  <div class="body">
+    <h3>力的路徑</h3>
+    <p>手指 A 推背板上的鋼珠，力經過背板、固定臂傳到荷重計固定端；荷重計中段彎曲；受力端上的壓板與鋼珠再頂住手指 B。手指 A 的力必須穿過荷重計才能傳到手指 B，所以荷重計讀到的就是夾持力。</p>
+    <svg class="flow" viewBox="0 0 640 96" width="100%" role="img" aria-label="力的路徑：手指 A、背板鋼珠、背板與固定臂、荷重計、壓板鋼珠、手指 B">
+      <rect class="box" x="2" y="26" width="84" height="40" rx="4"/><text x="44" y="51" text-anchor="middle">手指 A</text>
+      <rect class="box" x="112" y="26" width="96" height="40" rx="4"/><text x="160" y="51" text-anchor="middle">背板鋼珠</text>
+      <rect class="box" x="234" y="26" width="104" height="40" rx="4"/><text x="286" y="51" text-anchor="middle">背板與固定臂</text>
+      <rect class="hot" x="364" y="26" width="92" height="40" rx="4"/><text x="410" y="51" text-anchor="middle">荷重計</text>
+      <rect class="box" x="482" y="26" width="76" height="40" rx="4"/><text x="520" y="51" text-anchor="middle">壓板鋼珠</text>
+      <rect class="box" x="574" y="26" width="64" height="40" rx="4"/><text x="606" y="51" text-anchor="middle">手指 B</text>
+      <path class="ln" d="M86 46H110M208 46H232M338 46H362M456 46H480M558 46H572"/>
+    </svg>
+    <h3>為什麼整組要能在桌上滑動</h3>
+    <p>手臂把夾爪定在某個位置，如果治具被鎖死在桌上，夾爪中心和治具中心只要沒對齊，兩指的力就會不相等，差額由手臂和支架吸收。這時荷重計只量到單側的力，但馬達力矩對應的是兩指的力總和，兩邊就對不上，而且誤差隨手臂停的位置改變。</p>
+    <p>所以治具、支架、底盤是一整組，放在桌上不固定，靠 PTFE 滑墊在桌面滑動。夾爪閉合時，整組會自動滑到兩指中間，兩邊的力重新相等。</p>
+    <h3>和馬達力矩的換算</h3>
+    <p>夾爪是銷輪齒條傳動（8 根銷，節圓半徑 r ≈ 17.5 mm），兩根手指的反作用力都作用在轉子上：</p>
+    <p class="eq">τ ≈ 2 · r · F　→　F ≈ τ ÷ 35 mm</p>
+    <p>荷重計在兩指之間只讀到一個 F，不是 2F，比對時用上式換算。</p>
+  </div>
+</section>
+
+<section id="parts">
+  <h2>結構與零件</h2>
+  <div class="body">
+    <div class="tablewrap"><table>
+      <thead><tr><th>零件</th><th>規格</th><th>說明</th></tr></thead>
+      <tbody>
+      <tr><td><span class="sw" style="background:var(--alu)"></span>條型荷重計</td><td class="num">80 × 12.7 × 12.7</td><td>垂直安裝，固定端在上、受力端朝下。準備 2、5、10 kg 三種量程</td></tr>
+      <tr><td><span class="sw" style="background:var(--steel)"></span>托架：背板與固定臂</td><td class="num">8 × 90 × 30｜20 × 25 × 30</td><td>力量路徑上的零件，建議 6061 鋁；原型可用 PETG 或碳纖維填充材料</td></tr>
+      <tr><td><span class="sw" style="background:var(--hw)"></span>固定端金屬墊片</td><td class="num">1.5 × 25 × 12.7</td><td>確保只有固定端貼合，應變區懸空</td></tr>
+      <tr><td><span class="sw" style="background:var(--contact)"></span>壓板</td><td class="num">7 × 20 × 16</td><td>只蓋住受力端，不延伸到應變區</td></tr>
+      <tr><td><span class="sw" style="background:var(--hw)"></span>接觸點：軸承鋼珠 ×2</td><td class="num">Ø8</td><td>分別嵌入背板外側與壓板中央，兩顆必須共線</td></tr>
+      <tr><td><span class="sw" style="background:var(--hw)"></span>螺絲</td><td class="num">M4 / M5</td><td>固定端 ×2、受力端 ×2（依荷重計螺孔規格），限位螺絲 ×1 加鎖定螺帽</td></tr>
+      <tr><td><span class="sw" style="background:var(--stand)"></span>L 形支架</td><td class="num">16 × 16 斷面，橫臂 44</td><td>立柱在治具後方，橫臂從頂部接到固定臂，內角三角肋</td></tr>
+      <tr><td><span class="sw" style="background:var(--stand)"></span>底盤</td><td class="num">120 × 6 × 105</td><td>朝治具方向延伸，重心落在底盤內</td></tr>
+      <tr><td><span class="sw" style="background:var(--slot)"></span>PTFE 滑墊 ×4、線夾 ×2</td><td class="num">Ø10</td><td>四角滑墊；線材沿橫臂固定</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2>力學設計重點</h2>
+  <div class="body">
+    <h3>支架承受的力很小，重點是剛性</h3>
+    <p>夾持力在治具內部兩指之間互相抵消，不會傳到支架。支架只承受治具重量和滑動時零點幾牛頓的摩擦力。因此支架設計的重點不是強度，而是不晃、不下垂，讓兩顆鋼珠始終對齊。</p>
+    <h3>縮短橫臂</h3>
+    <p>懸臂的下垂量和長度的三次方成正比。立柱盡量靠近治具，橫臂從 58 mm 縮短到 44 mm，下垂量約減少一半以上。</p>
+    <h3>三角肋</h3>
+    <p>強度上非必要，但能補強最容易變形的內轉角，也避免 3D 列印件在內角沿層紋斷裂。不加三角肋時，至少把內角做成半徑 5 mm 以上的圓角。</p>
+    <h3>鋼珠取代列印圓頂</h3>
+    <p>列印的圓頂會被壓凹，塑膠受力後也會潛變，接觸點與剛性都會漂移。軸承鋼珠又硬又精準，成本極低。</p>
+    <h3>托架材質</h3>
+    <p>托架在力量路徑上，它的剛性不影響靜態讀值，但會影響動態實驗：托架越軟，接觸後力上升越慢，量到的接觸偵測延遲也會被拉長。正式驗證建議改用鋁件；支架與底盤不受力，維持列印件即可。</p>
+    <h3>列印方式</h3>
+    <ul>
+      <li>L 形支架平躺列印，層紋沿立柱與橫臂的長度方向延伸。</li>
+      <li>支架與底盤用 20 到 30% 填充、多層外壁，整組越輕，桌面摩擦越小，置中越準。</li>
+      <li>托架若用列印件，填充 50% 以上，螺絲處埋入熱壓銅螺母。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="assembly">
+  <h2>安裝步驟</h2>
+  <div class="body">
+    <ol>
+      <li><strong>嵌入鋼珠。</strong> 背板與壓板各嵌入一顆 Ø8 鋼珠，埋入深度超過半顆，露出約 3 mm。列印件可在列印到一半時暫停放入鋼珠再繼續（最推薦），或用略小的孔（先印 7.7、7.8、7.9 mm 測試片）壓入；鋁件則壓入或用圓柱固持膠黏固。也可改用固定式球頭頂絲，不要用彈簧式鋼珠柱塞。</li>
+      <li><strong>鎖上荷重計固定端。</strong> 固定臂與荷重計之間夾入金屬墊片，螺絲從背板外側穿過固定臂，鎖進荷重計固定端的螺孔。旋入深度約螺絲直徑的 1.5 倍，不可穿出另一側。扭力適中，過緊會讓固定端變形造成零點偏移。</li>
+      <li><strong>鎖上壓板。</strong> 壓板鎖在受力端的兩個螺孔，螺絲頭沉入壓板表面以下，鋼珠位於兩顆螺絲連線的中點，是壓板上最高的點。</li>
+      <li><strong>確認對齊。</strong> 用卡尺確認兩顆鋼珠同高、在同一條水平線上。</li>
+      <li><strong>設定限位螺絲。</strong> 從背板內側伸向荷重計受力端附近，間隙約 1 mm，用螺帽鎖定；最終間隙在校正時確認。</li>
+      <li><strong>固定線材。</strong> 荷重計的線沿橫臂用線夾固定，入口處留一小段鬆弛，不讓線的拉力作用在荷重計上。</li>
+      <li><strong>接上量測電路。</strong> E+ 接 ADS1256 模組的類比 5 V，E− 接 AGND，S+、S− 接 AIN0、AIN1（差分）。模組透過 SPI 接 Raspberry Pi Pico，再以 USB 傳到筆電。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="calibration">
+  <h2>荷重計校正</h2>
+  <div class="body">
+    <p>吊掛擺法下荷重計量的是水平力，而砝碼的重量朝下，所以校正時要把整組治具側躺，讓壓板上的鋼珠朝上，量測方向變成垂直。</p>
+    <ol>
+      <li>通電暖機數分鐘，無負載時記錄零點。</li>
+      <li>依序放上多個砝碼（例如 50 g 到 2 kg），每個重量放上、拿下重複數次。</li>
+      <li>擬合「ADC 原始值 → 牛頓」的關係；多點校正可進一步壓低非線性誤差。</li>
+      <li>放上接近滿量程的砝碼，確認荷重計還沒碰到限位螺絲。</li>
+      <li>轉回吊掛方向。之後每次實驗前重新歸零即可。</li>
+    </ol>
+    <div class="note"><p>荷重計的零點會隨溫度飄移，每次實驗前歸零、單次實驗時間不要拉太長。</p></div>
+  </div>
+</section>
+
+<section id="use">
+  <h2>使用方式</h2>
+  <div class="body">
+    <h3>夾爪接近方向</h3>
+    <p>夾爪從正面水平接近，閉合方向維持水平。支架整個位於治具後方，橫臂從上方接入，手指不會經過任何支架結構。不要讓閉合方向變成垂直，否則重量會疊加到讀值上，浮動置中也會失效。</p>
+    <h3>手臂定位</h3>
+    <p>先手動把手指對準兩顆鋼珠的高度，記錄這個手臂姿態，之後每次實驗都回到同一位置，讓治具閉合時只需滑動一點點。</p>
+    <h3>量程與力矩上限</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>量程</th><th>約等於</th><th>重複性（0.05% FS）</th><th>用途</th></tr></thead>
+      <tbody>
+      <tr><td class="num">10 kg</td><td class="num">98 N</td><td class="num">約 0.05 N</td><td>開發初期防呆、高力段測試</td></tr>
+      <tr><td class="num">5 kg</td><td class="num">49 N</td><td class="num">約 0.025 N</td><td>主要驗證</td></tr>
+      <tr><td class="num">2 kg</td><td class="num">20 N</td><td class="num">約 0.01 N</td><td>洋芋片、藍莓等低力段精細驗證</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p>T_MAX 是 MIT 模式的刻度範圍，不是力矩上限。系統預設 T_MAX = 10 N·m，馬達峰值力矩換算到指尖可達上百牛頓，足以壓壞荷重計。驗證程式必須另外限制每一幀送出的總力矩（例如 1 N·m 約對應 28 N），而且預設開啟、不能從指令列關閉。</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>限制與注意事項</h2>
+  <div class="body">
+    <h3>桌面摩擦造成的不平衡</h3>
+    <p>治具滑動前，兩指的力最多會相差「摩擦係數 × 整組重量」。粗估整組 300 g、PTFE 對桌面摩擦係數約 0.1，差值上限約 0.3 N。對海綿、雞蛋影響不大，對洋芋片等級的低力量測則不可忽略。對策：整組做輕、使用光滑桌面（玻璃或壓克力板）、手臂每次停得夠準。</p>
+    <h3>夾爪姿態會影響摩擦</h3>
+    <p>夾爪轉向時，手指與滑塊的重量壓在滑槽的哪一面也會改變，摩擦可能不同。校正和驗證應使用同一種姿態，之後再安排一次不同姿態的比較測試。</p>
+    <h3>只在治具上有真值</h3>
+    <p>夾取真實物體時沒有荷重計對照，判斷依據是結果（是否破損、滑落）搭配估測力曲線；估測器本身的準確度已在治具實驗中驗證。</p>
+  </div>
+</section>
+
+<section id="next">
+  <h2>迭代方案：底盤固定、治具懸掛</h2>
+  <div class="body">
+    <p>現行版本靠整組在桌面滑動來置中，阻力約為「摩擦係數 × 整組重量」，粗估 0.3 N，對洋芋片等級的量測偏大。下一版改成底盤固定在桌上，只讓治具本身沿閉合方向移動，被移動的重量從整組降到只有治具（約 100 g），手臂定位也更穩。以下兩個方案的支架結構相同（立柱、橫臂、頂部橫樑），差別在橫樑與治具之間的連接方式。</p>
+
+    <h3>方案 A：頂部滑軌</h3>
+    <p>頂部橫樑下方安裝一條沿閉合方向的微型線性滑軌（例如 MGN9），治具透過吊掛板鎖在滑塊下方，左右滑動自動置中。</p>
+    <ul>
+      <li>優點：現成零件，組裝直覺；治具只能平移，姿態穩定，不會擺動。</li>
+      <li>缺點：滑軌本身有滾珠預壓與防塵密封造成的固定阻力，和負重關係不大，不一定比桌面滑動小。要選輕預壓、無密封或低阻力款，到貨後實測推動所需的力。</li>
+      <li>注意：治具吊在滑塊下方約 70 mm，兩指力不平衡時會對滑塊產生力矩，滑塊需能承受力矩負載（MGN 系列可以）。</li>
+    </ul>
+
+    <h3>方案 B：平行四邊形撓性片懸吊</h3>
+    <p>用兩片平行的薄彈簧鋼片把治具吊在頂部橫樑下方。兩片鋼片長度相同、沿閉合方向相隔一段距離，形成平行四邊形，治具只會左右平移、不會旋轉，整個過程沒有任何滑動摩擦。</p>
+    <ul>
+      <li>優點：零摩擦，只有很小且可預測的回復力。以治具約 100 g、吊長 L = 56 mm 估算，重力造成的回復剛性約 m·g ÷ L ≈ 0.018 N/mm，偏離 1 mm 時約 0.02 N，再加上鋼片本身少量的彎曲剛性，仍遠小於桌面滑動。</li>
+      <li>缺點：會輕微擺動，吊長約 56 mm 時自然頻率約 2 Hz，放開後可能晃幾下；量測時手指夾著所以不影響讀值，必要時可在吊掛板與立柱間加一小塊海綿當阻尼。支架整體較高。</li>
+      <li>注意：鋼片要沿夾爪接近方向做寬（約 24 mm），才能在前後與扭轉方向保持剛硬；材料用 0.1 到 0.2 mm 彈簧鋼片，不要用列印薄片（會潛變）。鋼片上下兩端用夾塊夾緊，夾持長度一致才能維持平行四邊形。</li>
+    </ul>
+
+    <div class="tablewrap"><table>
+      <thead><tr><th>項目</th><th>現行：底盤滑動</th><th>方案 A：頂部滑軌</th><th>方案 B：撓性片懸吊</th></tr></thead>
+      <tbody>
+      <tr><td>置中阻力（粗估）</td><td>約 0.3 N</td><td>依滑軌而定，需實測</td><td>約 0.02 N 等級</td></tr>
+      <tr><td>被移動的重量</td><td>整組</td><td>治具</td><td>治具</td></tr>
+      <tr><td>底盤</td><td>不固定，PTFE 滑墊</td><td>以 C 形夾或螺絲固定</td><td>以 C 形夾或螺絲固定</td></tr>
+      <tr><td>額外零件</td><td>PTFE 滑墊</td><td>MGN9 滑軌與滑塊、吊掛板</td><td>彈簧鋼片 ×2、夾塊 ×4、吊掛板</td></tr>
+      <tr><td>主要風險</td><td>阻力隨重量與桌面改變</td><td>滑軌阻力可能不夠小</td><td>擺動、鋼片夾持不平行</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p>建議優先嘗試方案 B，它對低力段量測最有利；兩個方案的立柱、橫臂與橫樑可共用，若擺動造成困擾，只需更換頂部連接件就能改成方案 A。</p></div>
+  </div>
+</section>
+
+<section id="discuss">
+  <h2>待討論</h2>
+  <div class="body">
+    <ul>
+      <li>荷重計兩端螺孔規格與孔距、指尖實際寬度、手臂可舒適到達的接觸高度，需實物量測後更新尺寸。</li>
+      <li>托架是否直接做鋁件，或先用列印件驗證尺寸。</li>
+      <li>鋼珠固定方式：列印暫停嵌入、壓入，或固定式球頭頂絲。</li>
+      <li>實驗桌面材質，以及是否需要量測整組重量與實際摩擦力。</li>
+      <li>平放版與吊掛版的選擇，取決於夾爪主要從上方還是正面接近。</li>
+      <li>下一版採方案 A 或方案 B，以及撓性片吊長 L 的選擇（L 越短，回復力越大但擺動越少）。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>Contact-Aware Gripper Control 專案的驗證治具設計，隨實物量測與實驗結果持續更新。</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+  var stage=document.getElementById('stage'),canvas=document.getElementById('c'),labelsDiv=document.getElementById('labels');
+  if(typeof THREE==='undefined'||!THREE.OrbitControls){document.getElementById('err').style.display='flex';return;}
+  var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();};
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  var scene=new THREE.Scene();
+  var cam=new THREE.PerspectiveCamera(35,1,1,4000);
+  var controls=new THREE.OrbitControls(cam,renderer.domElement);controls.enableDamping=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x777777,0.95));
+  var dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(-120,300,220);scene.add(dl);
+
+  var themed=[],edgeMats=[],arrows=[];
+  var groups=[new THREE.Group(),new THREE.Group(),new THREE.Group()],common=new THREE.Group();
+  scene.add(common);groups.forEach(function(g){scene.add(g);});
+  var G=common;
+  function mat(v){var m=new THREE.MeshStandardMaterial({roughness:0.6,metalness:0.1});themed.push([m,v]);return m;}
+  function edges(mesh){var lm=new THREE.LineBasicMaterial({transparent:true,opacity:0.4});edgeMats.push(lm);mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,30),lm));}
+  function B(w,h,d,x,y,z,v){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(v));m.position.set(x,y,z);edges(m);G.add(m);return m;}
+  function Cyl(r,len,x,y,z,v,axis){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,24),mat(v));if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;m.position.set(x,y,z);G.add(m);return m;}
+  function Sph(r,x,y,z,v){var m=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),mat(v));m.position.set(x,y,z);G.add(m);return m;}
+  function Arr(d,o,l){var a=new THREE.ArrowHelper(new THREE.Vector3(d[0],d[1],d[2]),new THREE.Vector3(o[0],o[1],o[2]),l,0,Math.min(7,l*0.3),Math.min(5,l*0.22));arrows.push(a);G.add(a);return a;}
+  function rib(x,y,z,len){var r=B(16,len,6,x,y,z,'--stand');r.rotation.x=-Math.PI/4;}
+
+  G=common;
+  B(12.7,80,12.7,0,66,0,'--alu');
+  [72,60].forEach(function(y){Cyl(4.5,13,0,y,0,'--slot','z');});
+  B(2,12,13,0,66,0,'--slot');
+  B(8,90,30,-32,66,0,'--steel');
+  B(20.15,25,30,-17.925,93.5,0,'--steel');
+  B(1.5,25,12.7,-7.1,93.5,0,'--hw');
+  [100,87].forEach(function(y){Cyl(4,3,-37.5,y,0,'--hw','x');});
+  B(7,20,16,9.85,38,0,'--contact');
+  Sph(4,13.35,38,0,'--hw');Sph(4,-36,38,0,'--hw');
+  Cyl(2.5,20.65,-17.675,48,0,'--hw','x');B(4,7,7,-26,48,0,'--hw');
+  B(12,12,76,-46,38,32,'--finger');B(12,12,76,23.35,38,32,'--finger');
+  var palm=B(120,26,20,-11,38,80,'--finger');palm.material.transparent=true;palm.material.opacity=0.55;
+  Arr([1,0,0],[-90,38,10],24);Arr([-1,0,0],[67,38,10],24);Arr([0,0,-1],[-11,62,130],34);
+  B(120,6,105,-15,3,7.5,'--stand');
+
+  G=groups[0];
+  B(16,12,44,-17,112,-14,'--stand');B(16,118,16,-17,59,-28,'--stand');rib(-17,97,-14,24);
+  [[-67,-37],[-67,52],[37,-37],[37,52]].forEach(function(c){Cyl(5,3,c[0],-1.5,c[1],'--slot');});
+  Cyl(1.5,14,0,113,0,'--slot');Cyl(1.5,40,-6,120,-18,'--slot','z');
+  Arr([-1,0,0],[-79,3,7],22);Arr([1,0,0],[49,3,7],22);
+
+  G=groups[1];
+  B(20.15,5,30,-17.925,108.5,0,'--steel');B(44,2,30,-17,112,0,'--steel');
+  B(20,10,20,-17,118,0,'--rail');B(120,6.5,9,-10,126.25,0,'--rail');
+  B(120,10,24,-10,134.5,0,'--stand');B(16,12,48,-17,145.5,-12,'--stand');B(16,145.5,16,-17,78.75,-28,'--stand');rib(-17,131,-12,24);
+  [[-67,-37],[37,-37]].forEach(function(c){Cyl(4,7,c[0],3,c[1],'--slot');});
+  Arr([-1,0,0],[-32,118,14],18);Arr([1,0,0],[-2,118,14],18);
+
+  G=groups[2];
+  B(20.15,5,30,-17.925,108.5,0,'--steel');B(64,3,30,-15,112.5,0,'--steel');
+  [-40,10].forEach(function(x){B(1,56,24,x,142,0,'--hw');B(8,6,26,x,117,0,'--steel');B(8,6,26,x,167,0,'--stand');});
+  B(80,10,30,-15,175,0,'--stand');B(16,12,48,-17,186,-12,'--stand');B(16,186,16,-17,99,-28,'--stand');rib(-17,171,-12,24);
+  [[-67,-37],[37,-37]].forEach(function(c){Cyl(4,7,c[0],3,c[1],'--slot');});
+  Arr([-1,0,0],[-50,112.5,18],18);Arr([1,0,0],[20,112.5,18],18);
+
+  function applyTheme(){
+    themed.forEach(function(t){t[0].color.set(css(t[1]));});
+    edgeMats.forEach(function(m){m.color.set(css('--edge'));});
+    arrows.forEach(function(a){a.setColor(new THREE.Color(css('--arrow')));});
+  }
+  applyTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+  new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+  var commonLabels=[['夾爪由正面水平接近',-11,70,120],['手指 A',-46,46,40],['手指 B',23,46,40],['荷重計（垂直）',8,80,8],['壓板與鋼珠',12,50,8],['限位螺絲',-18,54,6]];
+  var verLabels=[
+    [['L 形支架與三角肋',-17,60,-28],['底盤：PTFE 滑墊，整組滑動',-15,10,55]],
+    [['MGN9 滑軌與滑塊',-10,132,14],['吊掛板',-30,108,16],['頂部橫樑',-60,142,0],['底盤固定在桌上',-15,10,55]],
+    [['彈簧鋼片 ×2（平行四邊形）',10,150,14],['吊掛板',-30,108,16],['頂部橫樑',-50,184,0],['底盤固定在桌上',-15,10,55]]
+  ];
+  var tags=[];
+  function mk(l,ver){var d=document.createElement('div');d.className='tag';d.textContent=l[0];labelsDiv.appendChild(d);tags.push({d:d,v:new THREE.Vector3(l[1],l[2],l[3]),ver:ver});}
+  commonLabels.forEach(function(l){mk(l,-1);});
+  verLabels.forEach(function(arr,i){arr.forEach(function(l){mk(l,i);});});
+
+  var ver=0,viewName='iso';
+  var targets=[new THREE.Vector3(-10,55,0),new THREE.Vector3(-10,70,0),new THREE.Vector3(-10,90,0)];
+  function viewPos(name){var t=targets[ver],k=ver===2?1.2:1;var o={iso:[-230,140,260],front:[0,5,340],side:[-350,5,0],top:[0,400,1]}[name];return new THREE.Vector3(t.x+o[0]*k,t.y+o[1]*k,t.z+o[2]*k);}
+  function setView(name){viewName=name;cam.position.copy(viewPos(name));controls.target.copy(targets[ver]);controls.update();}
+  function setVer(v){ver=v;groups.forEach(function(g,i){g.visible=i===v;});setView(viewName);}
+  setVer(0);
+
+  function size(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  new ResizeObserver(size).observe(stage);size();
+  function loop(){
+    controls.update();renderer.render(scene,cam);
+    var w=stage.clientWidth,h=stage.clientHeight;
+    tags.forEach(function(o){if(o.ver!==-1&&o.ver!==ver){o.d.style.visibility='hidden';return;}var p=o.v.clone().project(cam);o.d.style.left=((p.x+1)/2*w)+'px';o.d.style.top=((-p.y+1)/2*h)+'px';o.d.style.visibility=p.z<1?'visible':'hidden';});
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  var verBtns=document.querySelectorAll('button[data-ver]');
+  verBtns.forEach(function(b){b.addEventListener('click',function(){setVer(+b.dataset.ver);verBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});});});
+  var viewBtns=document.querySelectorAll('button[data-view]');
+  viewBtns.forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view);viewBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});});});
+  var lb=document.getElementById('lab');
+  lb.addEventListener('click',function(){var on=lb.getAttribute('aria-pressed')==='true';labelsDiv.style.display=on?'none':'block';lb.setAttribute('aria-pressed',on?'false':'true');});
+})();
+</script>
+</body>
+</html>
