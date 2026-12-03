@@ -61,8 +61,15 @@ BK_W = 36.0                       # 荷重計托架寬（Z 向）
 SLOT_LIP = 1.8
 
 # ADS1256 8 通道 24bit AD 板（藍板）：外形與孔距由照片推估，做之前請用卡尺確認
-# 縱向鋁擠延長件（FDM 列印）：單純一段 2020，用原本的連接件接上；四面 T 槽都可以滑 M5 T 型螺帽
-LONG_EXT_L = 200.0                    # 延長長度
+# 縱向鋁擠延長件（FDM 列印）：單純一段 2020，用原本的連接件接上
+# 實際鋁擠是國標 2020，配 M5 方形螺母：槽內只比螺母寬一點，螺母轉不動才鎖得緊
+# （上一版槽內寬 11.6 > 方形螺母對角 11.3，螺母會跟著轉，鎖不住）
+LONG_EXT_L = 300.0                    # 延長長度
+LONG_EXT_TEST_L = 30.0                # 試印片長度：先印這段，確認螺母滑得進去、鎖得住
+SQ_NUT_AF, SQ_NUT_T = 8.0, 2.7        # M5 薄方形螺母（DIN 562）；厚的 8 × 4 角會撞到 2020 的斜筋，鋁擠本身也放不進去
+SQ_NUT_CLR = 0.25                     # 單邊間隙：螺母可以滑，最多只能轉約 3.5°
+PRINT_SLOT_W = 6.0                    # 列印版槽口：M5 螺絲過得去，兩側各留 1 mm 給螺母頂
+SCREW_TIP_DEPTH = 7.0                 # 槽底中間的圓弧溝深（表面起算），螺絲穿過螺母後的尖端不會頂到底
 
 ADC_W, ADC_H, ADC_T = 65.0, 45.0, 1.6
 ADC_HOLE_DX, ADC_HOLE_DY = 58.0, 38.0
@@ -214,7 +221,27 @@ def _profile_2020(neck_w=6.2, corner_holes=True, cav=0.0):
 
 
 _PROFILE = _profile_2020()
-_PROFILE_PRINT = _profile_2020(neck_w=6.5, corner_holes=False, cav=0.3)
+def _profile_sqnut_print(chamfer=0.5):
+    """列印延長件斷面：槽口 PRINT_SLOT_W、槽口壁厚 SLOT_LIP，槽內是剛好放得下方形螺母的方槽
+    槽底兩角倒 chamfer（不能大過螺母角，0.5 剛好），斜筋約 1.9 mm；槽底中間再挖一條圓弧溝給螺絲尖端"""
+    h = EXT / 2
+    w = SQ_NUT_AF / 2 + SQ_NUT_CLR
+    d = SLOT_LIP + SQ_NUT_T + 0.4                  # 槽底深度（表面起算）
+    r = PRINT_SLOT_W / 2 - 0.3                     # 螺絲溝半徑（比 M5 大一點）
+    sk = cq.Workplane("XY").rect(EXT, EXT).extrude(1)
+    for ang in (0, 90, 180, 270):
+        neck = box(-PRINT_SLOT_W / 2, PRINT_SLOT_W / 2, h - SLOT_LIP - 0.01, h + 1, -1, 2)
+        pocket = (cq.Workplane("XY").polyline([(-w, h - SLOT_LIP), (w, h - SLOT_LIP), (w, h - d + chamfer), (w - chamfer, h - d),
+                                               (-w + chamfer, h - d), (-w, h - d + chamfer)]).close().extrude(3).translate((0, 0, -1)))
+        yc = h - SCREW_TIP_DEPTH + r
+        groove = cq.Workplane("XY").add(cq.Solid.makeCylinder(r, 3, cq.Vector(0, yc, -1)))
+        if yc < h - d:                             # 圓心在槽底以下才要補直段
+            groove = groove.union(box(-r, r, yc, h - d + 0.01, -1, 2))
+        sk = sk.cut(neck.union(pocket).union(groove).rotate((0, 0, 0), (0, 0, 1), ang))
+    return sk.faces("<Z").val()
+
+
+_PROFILE_PRINT = _profile_sqnut_print()
 
 
 def ext2020(length, axis, cx, cy, cz):
@@ -412,11 +439,11 @@ def stadium(x0, x1, y0, y1, z0, z1):
     return box(x0, x1, y0, y1, z0, z1).edges("|Z").fillet(min(x1 - x0, y1 - y0) / 2 - 0.01)
 
 
-def long_extension(x_c=LONG_X):
+def long_extension(x_c=LONG_X, length=LONG_EXT_L):
     """縱向鋁擠延長件：接在縱向鋁擠尾端（+Z），左右兩根用同一個零件
     列印：躺著印（一個側面貼床），層線順著長度方向才不會在懸出時從層間斷開"""
     z_end = EXT / 2 + LONG_L
-    return cq.Workplane("XY").add(cq.Solid.extrudeLinear(_PROFILE_PRINT, cq.Vector(0, 0, LONG_EXT_L))).translate((x_c, EXT / 2, z_end))
+    return cq.Workplane("XY").add(cq.Solid.extrudeLinear(_PROFILE_PRINT, cq.Vector(0, 0, length))).translate((x_c, EXT / 2, z_end))
 
 
 def adc_mount_pts():
@@ -686,6 +713,8 @@ def main():
     cq.exporters.export(pico_plate(), os.path.join(OUT, "pico_holder_PRINT.step"))
     # 單件：原點移到斷面中心、一端在 z=0
     cq.exporters.export(long_extension(0).translate((0, -EXT / 2, -(EXT / 2 + LONG_L))), os.path.join(OUT, "long_extension_PRINT_x2.step"))
+    cq.exporters.export(long_extension(0, LONG_EXT_TEST_L).translate((0, -EXT / 2, -(EXT / 2 + LONG_L))),
+                        os.path.join(OUT, "long_extension_TEST_30mm.step"))
     asm.export(os.path.join(OUT, "loadcell_fixture_v2_asm.step"))
     if len(sys.argv) > 1:
         asm.add(gripper_ref(sys.argv[1]), name="REF_anvil_gripper_D4310", color=cq.Color(*COLORS["ref"]))

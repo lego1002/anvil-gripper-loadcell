@@ -53,7 +53,8 @@ ref/gripper_base.stp        D4310 gripper body from anvil-gripper-hw (reference 
 | `shim_1.5.step` | 1.5 mm shim under load-cell fixed end | laser / stock |
 | `ads1256_adapter_plate_PRINT.step` | ADS1256 mounting plate | print |
 | `pico_holder_PRINT.step` | Pico mounting plate | print |
-| `long_extension_PRINT_x2.step` | 20 × 20 × 200 printed 2020 extension, print 2 | print |
+| `long_extension_PRINT_x2.step` | 20 × 20 × 300 printed 2020 extension, print 2; slots sized for M5 square nuts | print |
+| `long_extension_TEST_30mm.step` | 30 mm test slice of the same section — print first to check the nut fit | print |
 
 ## How to edit (no CAD software needed)
 
@@ -74,8 +75,9 @@ Code comments are in Traditional Chinese. Key parameters:
 | `GRIP_Z0` | where the gripper sits in Z (sets fingertip contact point) |
 | `RAIL_L`, `RAIL_END_GAP`, `LONG_X` | frame size; cut lengths are derived and printed by `main()` |
 | `CRADLE_FIT` | CNC vs print clearances for the cradle |
-| `LONG_EXT_L` | printed extension length (200) |
-| `_profile_2020(neck_w, corner_holes, cav)` | 2020 section; print version uses neck 6.5, cavity +0.3 (M5 T-nut verified to slide in all 4 slots) |
+| `LONG_EXT_L` | printed extension length (300) |
+| `_profile_2020(...)` | generic 2020 section, used only for the aluminium extrusions in the assembly model |
+| `_profile_sqnut_print()`, `SQ_NUT_*`, `PRINT_SLOT_W`, `SCREW_TIP_DEPTH` | printed extension section. The real frame is **Chinese GB (國標) 2020** used with **thin M5 square nuts (8 × 2.7)**. The slot inner width is 8.5, so the nut slides but can't spin (≤ 2.5°); the previous 11.6-wide version let the nut spin and wouldn't lock |
 | `ADC_*` | ADS1256 board size / hole pattern / plate position |
 | `PICO_*` | Pico plate position and standoff height |
 
@@ -98,7 +100,7 @@ If your agent works in another tool that only takes STEP (for example a mesh or 
 - The original M5×25 thumb screws for the cradle were unavailable. Use M5×30 wing screws instead.
 
 **Printing notes:**
-- The extension must be printed **lying on a side face** so layer lines run along the length, otherwise it snaps when cantilevered. Use PETG, ≥ 5 walls, ≥ 60 % infill, and a bed that fits 200 mm.
+- Print the 30 mm test slice first and check the square nut slides and locks. Then print the 300 mm extensions **lying on a side face** so layer lines run along the length, otherwise they snap when cantilevered. Use PETG, ≥ 5 walls, ≥ 60 % infill, and a bed that fits 300 mm (diagonal on a 256 bed).
 - Cradle / plates: PETG or PLA-CF, ≥ 4 walls, ≥ 50 % infill.
 
 **Pico notes:**
