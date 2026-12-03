@@ -67,9 +67,11 @@ SLOT_LIP = 1.8
 LONG_EXT_L = 300.0                    # 延長長度
 LONG_EXT_TEST_L = 30.0                # 試印片長度：先印這段，確認螺母滑得進去、鎖得住
 SQ_NUT_AF, SQ_NUT_T = 8.0, 2.7        # M5 薄方形螺母（DIN 562）；厚的 8 × 4 角會撞到 2020 的斜筋，鋁擠本身也放不進去
-SQ_NUT_CLR = 0.25                     # 單邊間隙：螺母可以滑，最多只能轉約 3.5°
-PRINT_SLOT_W = 6.0                    # 列印版槽口：M5 螺絲過得去，兩側各留 1 mm 給螺母頂
+SQ_NUT_CLR = 0.15                     # 單邊間隙：槽內寬 8.3 < 螺母斷面對角 8.44，螺母不能沿槽翻起來（列印唇軟，翻起來會被擠出槽口）
+PRINT_SLOT_W = 5.6                    # 列印版槽口：M5 螺絲過得去，兩側各留 1.2 mm 給螺母頂
+SQ_NUT_VCLR = 0.25                    # 螺母上下間隙（槽內高度 = 螺母厚 + 這個）
 SCREW_TIP_DEPTH = 7.0                 # 槽底中間的圓弧溝深（表面起算），螺絲穿過螺母後的尖端不會頂到底
+SCREW_GROOVE_R = 2.8                  # 螺絲溝半徑（M5 + 0.3）
 
 ADC_W, ADC_H, ADC_T = 65.0, 45.0, 1.6
 ADC_HOLE_DX, ADC_HOLE_DY = 58.0, 38.0
@@ -221,13 +223,13 @@ def _profile_2020(neck_w=6.2, corner_holes=True, cav=0.0):
 
 
 _PROFILE = _profile_2020()
-def _profile_sqnut_print(chamfer=0.5):
+def _profile_sqnut_print(chamfer=0.2):
     """列印延長件斷面：槽口 PRINT_SLOT_W、槽口壁厚 SLOT_LIP，槽內是剛好放得下方形螺母的方槽
-    槽底兩角倒 chamfer（不能大過螺母角，0.5 剛好），斜筋約 1.9 mm；槽底中間再挖一條圓弧溝給螺絲尖端"""
+    槽底兩角倒 chamfer（不能大過螺母角）；槽底中間再挖一條圓弧溝給螺絲尖端"""
     h = EXT / 2
     w = SQ_NUT_AF / 2 + SQ_NUT_CLR
-    d = SLOT_LIP + SQ_NUT_T + 0.4                  # 槽底深度（表面起算）
-    r = PRINT_SLOT_W / 2 - 0.3                     # 螺絲溝半徑（比 M5 大一點）
+    d = SLOT_LIP + SQ_NUT_T + SQ_NUT_VCLR          # 槽底深度（表面起算）
+    r = SCREW_GROOVE_R
     sk = cq.Workplane("XY").rect(EXT, EXT).extrude(1)
     for ang in (0, 90, 180, 270):
         neck = box(-PRINT_SLOT_W / 2, PRINT_SLOT_W / 2, h - SLOT_LIP - 0.01, h + 1, -1, 2)

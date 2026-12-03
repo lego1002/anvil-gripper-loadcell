@@ -77,7 +77,7 @@ Code comments are in Traditional Chinese. Key parameters:
 | `CRADLE_FIT` | CNC vs print clearances for the cradle |
 | `LONG_EXT_L` | printed extension length (300) |
 | `_profile_2020(...)` | generic 2020 section, used only for the aluminium extrusions in the assembly model |
-| `_profile_sqnut_print()`, `SQ_NUT_*`, `PRINT_SLOT_W`, `SCREW_TIP_DEPTH` | printed extension section. The real frame is **Chinese GB (國標) 2020** used with **thin M5 square nuts (8 × 2.7)**. The slot inner width is 8.5, so the nut slides but can't spin (≤ 2.5°); the previous 11.6-wide version let the nut spin and wouldn't lock |
+| `_profile_sqnut_print()`, `SQ_NUT_*`, `PRINT_SLOT_W`, `SCREW_TIP_DEPTH` | printed extension section. The real frame is **Chinese GB (國標) 2020** used with **thin M5 square nuts (8 × 2.7)**. The slot is 8.3 wide inside with a 5.6 opening. 8.3 is smaller than the nut's section diagonal (8.44), so the nut slides but can neither spin (≤ 2°) nor tilt along the slot (≤ 1.75°). Earlier versions failed: at 11.6 wide the nut spun, and at 8.5 wide it tilted and popped out through the soft printed lip. Keep `SQ_NUT_CLR` ≤ 0.2 |
 | `ADC_*` | ADS1256 board size / hole pattern / plate position |
 | `PICO_*` | Pico plate position and standoff height |
 
